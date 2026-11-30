@@ -42,7 +42,7 @@ export default function Admin() {
   const navigate = useNavigate();
   const unreadCount = useUnreadMessages();
   const [activeTab, setActiveTab] = useState('listings');
-  const [menuOpen, setMenuOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
   const [products, setProducts] = useState([]);
   const [factories, setFactories] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -102,17 +102,34 @@ export default function Admin() {
         {/* Rail */}
         <aside
           className={`admin-slide-in flex-none bg-[#F3F2EF] dark:bg-[#0F1012] border-b lg:border-b-0 lg:border-r border-[#E4E1DA] dark:border-[#1c1f23] ${
-            menuOpen
-              ? 'w-full lg:w-[96px] py-3 flex flex-row lg:flex-col gap-0.5 overflow-x-auto lg:overflow-visible'
-              : 'w-full lg:w-[44px] py-2 flex flex-row lg:flex-col'
+            menuOpen ? 'w-full lg:w-[96px]' : 'w-full lg:w-[44px]'
           }`}
         >
+          {/* Mobile: hamburger bar */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-label={lang === 'ru' ? 'Меню разделов' : 'Менюи бахшҳо'}
+            className="lg:hidden flex items-center gap-2.5 w-full px-4 py-3 text-[#0A0A0A] dark:text-[#E8E6E1] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#C5A059]"
+          >
+            {menuOpen
+              ? <X className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
+              : <Menu className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />}
+            <span className="text-[12.5px] font-semibold truncate">
+              {menuOpen ? (lang === 'ru' ? 'Разделы' : 'Бахшҳо') : activeLabel}
+            </span>
+            <span className="ml-auto text-[8.5px] tracking-[.18em] uppercase font-bold text-[#C5A059] flex-none">
+              {lang === 'ru' ? 'Админ' : 'Админ'}
+            </span>
+          </button>
+
+          {/* Desktop: rail toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={lang === 'ru' ? 'Меню разделов' : 'Менюи бахшҳо'}
             title={lang === 'ru' ? 'Меню разделов' : 'Менюи бахшҳо'}
-            className={`flex items-center justify-center flex-none text-[#6f6d67] dark:text-[#8a8780] hover:text-[#C5A059] transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#C5A059] ${
-              menuOpen ? 'w-full lg:w-full py-[9px] px-1' : 'w-full lg:w-full py-2'
+            className={`hidden lg:flex items-center justify-center w-full text-[#6f6d67] dark:text-[#8a8780] hover:text-[#C5A059] transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#C5A059] ${
+              menuOpen ? 'py-[9px] px-1' : 'py-2'
             }`}
           >
             {menuOpen
@@ -121,10 +138,11 @@ export default function Admin() {
           </button>
 
           {menuOpen && (
-            <>
+            <div className="flex flex-col gap-0.5 pb-2 lg:pb-0">
               <div className="hidden lg:block text-[8.5px] tracking-[.18em] uppercase font-bold leading-[1.4] text-[#C5A059] px-2.5 pb-2.5 text-center">
                 {lang === 'ru' ? 'Панель администратора' : 'Панели идоракунӣ'}
               </div>
+
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const on = activeTab === tab.key;
@@ -132,8 +150,11 @@ export default function Admin() {
                 return (
                   <button
                     key={tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`relative flex flex-col items-center gap-1 w-full py-[9px] px-1 text-[9.5px] leading-[1.2] text-center whitespace-nowrap cursor-pointer transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#C5A059] active:bg-[#DFDCD4] dark:active:bg-[#1b1e22] ${
+                    onClick={() => {
+                      setActiveTab(tab.key);
+                      if (typeof window !== 'undefined' && window.innerWidth < 1024) setMenuOpen(false);
+                    }}
+                    className={`relative flex items-center gap-2.5 lg:flex-col lg:gap-1 w-full px-3 lg:px-1 py-2.5 lg:py-[9px] text-[12.5px] lg:text-[9.5px] leading-[1.2] lg:text-center whitespace-nowrap cursor-pointer transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#C5A059] active:bg-[#DFDCD4] dark:active:bg-[#1b1e22] ${
                       on
                         ? 'bg-white dark:bg-[#16181b] text-[#0A0A0A] dark:text-[#E8E6E1] font-semibold'
                         : 'text-[#6f6d67] dark:text-[#8a8780] hover:bg-[#E9E7E2] dark:hover:bg-[#16181b] hover:text-[#0A0A0A] dark:hover:text-[#E8E6E1]'
@@ -141,15 +162,25 @@ export default function Admin() {
                   >
                     {on && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-[#C5A059]" />}
                     <Icon className={`w-[17px] h-[17px] flex-none ${on ? 'text-[#C5A059]' : ''}`} strokeWidth={1.6} />
-                    {tab.label[lang] || tab.label.ru}
+                    <span className="flex-1 min-w-0 text-left lg:flex-none lg:text-center truncate">
+                      {tab.label[lang] || tab.label.ru}
+                    </span>
                     {badge > 0 && (
-                      <span className="absolute top-[5px] right-4 min-w-[16px] h-4 px-1 rounded-[2px] bg-[#C5A059] text-[#0B0C0E] text-[9px] font-bold font-mono flex items-center justify-center">
+                      <span className="ml-auto lg:ml-0 lg:absolute lg:top-[5px] lg:right-4 min-w-[18px] h-[18px] lg:min-w-[16px] lg:h-4 px-1 rounded-[2px] bg-[#C5A059] text-[#0B0C0E] text-[10px] lg:text-[9px] font-bold font-mono flex items-center justify-center flex-none">
                         {badge > 9 ? '9+' : badge}
                       </span>
                     )}
                   </button>
                 );
               })}
+
+              <Link
+                to="/"
+                className="lg:hidden flex items-center gap-2.5 mx-3 mt-1.5 px-3 py-2.5 rounded-[2px] border border-[#D8D4CB] dark:border-[#3a3e44] text-[12.5px] text-[#6f6d67] dark:text-[#8a8780] transition-colors duration-200 hover:text-[#C5A059] hover:border-[#C5A059]"
+              >
+                <ArrowLeft className="w-[17px] h-[17px] flex-none" strokeWidth={1.6} />
+                {lang === 'ru' ? 'На сайт' : 'Ба сайт'}
+              </Link>
               <Link
                 to="/"
                 className="hidden lg:flex flex-col items-center gap-1 mt-auto py-2.5 px-1 text-[9.5px] text-[#6f6d67] dark:text-[#8a8780] transition-colors duration-200 hover:text-[#C5A059]"
@@ -157,7 +188,7 @@ export default function Admin() {
                 <ArrowLeft className="w-[17px] h-[17px]" strokeWidth={1.6} />
                 {lang === 'ru' ? 'На сайт' : 'Ба сайт'}
               </Link>
-            </>
+            </div>
           )}
         </aside>
 
